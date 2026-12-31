@@ -1,0 +1,455 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      signing_mode:
+        description: "unsigned = re-sign yourself, signed = sign on runner"
+        type: choice
+        options:
+          - unsigned
+          - signed
+        default: unsigned
+      strip_entitlements:
+        description: "Strip restricted entitlements (free Apple ID only)"
+        type: boolean
+        default: false
+      bundle_id:
+        description: "Bundle identifier"
+        type: string
+        default: "com.llmhub.llmhub"
+      export_method:
+        description: "Signed mode only"
+        type: choice
+        options:
+          - ad-hoc
+          - debugging
+          - app-store-connect
+        default: ad-hoc
+      runner:
+        description: "xcode-27 ships the iOS 27 SDK"
+        type: choice
+        options:
+          - xcode-27
+          - macos-26
+          - macos-15
+        default: xcode-27
+      min_ios_sdk_major:
+        description: "Minimum iOS SDK major (match your device's iOS)"
+        type: string
+        default: "27"
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 300
+    env:
+      PROJECT: ios/LLMHub/LLMHub.xcodeproj
+      PROJECT_DIR: ios/LLMHub
+      SCHEME: LLMHub
+      CONFIGURATION: Release
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: ios
+
+      - name: Free disk space
+        run: |
+          df -h / | tail -n 1
+          sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes/*.simruntime 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/Ruby || true
+          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+          sudo rm -rf /usr/local/lib/android || true
+          sudo rm -rf /usr/local/share/dotnet || true
+          rm -rf "$HOME/.rustup" "$HOME/.cargo" "$HOME/.nvm" || true
+          sudo rm -rf "$HOME/Library/Developer/Xcode/DerivedData" || true
+          df -h / | tail -n 1
+
+      - name: Select newest Xcode
+        run: |
+          set -euo pipefail
+          XCODE_PATH="$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$XCODE_PATH" ]; then
+            echo "No Xcode found in /Applications" >&2
+            exit 1
+          fi
+          echo "Using $XCODE_PATH"
+          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+          xcodebuild -version
+
+      - name: Verify iOS SDK is new enough
+        run: |
+          set -euo pipefail
+          SDK_VERSION="$(xcodebuild -showsdks 2>/dev/null \
+            | awk '/-sdk iphoneos/{print $NF}' \
+            | sed 's/^iphoneos//' \
+            | sort -V | tail -n 1)"
+          SDK_MAJOR="${SDK_VERSION%%.*}"
+          MIN_MAJOR="${{ inputs.min_ios_sdk_major }}"
+
+          case "$MIN_MAJOR" in
+            ''|*[!0-9]*)
+              echo "::error::min_ios_sdk_major must be a whole number, got '$MIN_MAJOR'" >&2
+              exit 1
+              ;;
+          esac
+
+          echo "Newest iOS SDK: ${SDK_VERSION:-none found}"
+          echo "Required major: $MIN_MAJOR"
+
+          if [ -z "$SDK_MAJOR" ]; then
+            echo "::error::No iOS SDK found. Cannot build for any device." >&2
+            exit 1
+          fi
+
+          if [ "$SDK_MAJOR" -lt "$MIN_MAJOR" ]; then
+            echo "::error::iOS SDK $SDK_VERSION is older than the required $MIN_MAJOR.x for this device." >&2
+            echo "::error::Set the runner input to xcode-27, which ships Xcode 27 and the iOS 27 SDK." >&2
+            exit 1
+          fi
+
+          echo "iOS SDK $SDK_VERSION satisfies the required $MIN_MAJOR.x."
+
+      - name: Create required Secrets xcconfig files
+        run: |
+          set -euo pipefail
+          cd ios/LLMHub
+          cp Secrets.debug.xcconfig.template Secrets.debug.xcconfig
+          cp Secrets.release.xcconfig.template Secrets.release.xcconfig
+          ls -1 Secrets.*.xcconfig
+
+      - name: Cache Swift packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/spm
+          key: spm-${{ runner.os }}-${{ hashFiles('ios/LLMHub/LLMHub.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Resolve Swift packages
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"
+
+      - name: Set up signing keychain
+        if: inputs.signing_mode == 'signed'
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          KEYCHAIN="$RUNNER_TEMP/app.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+
+          echo -n "$CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" \
+            -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+      - name: Install provisioning profile
+        if: inputs.signing_mode == 'signed'
+        env:
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          echo -n "$PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+
+          PROFILE_NAME="$(security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" \
+            | /usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin)"
+
+          if [ -z "$PROFILE_NAME" ]; then
+            echo "Could not read the profile name" >&2
+            exit 1
+          fi
+
+          cp "$RUNNER_TEMP/profile.mobileprovision" \
+            "$HOME/Library/MobileDevice/Provisioning Profiles/"
+
+          echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "Installed profile: $PROFILE_NAME"
+
+      - name: Archive
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          ARCHIVE_PATH="$RUNNER_TEMP/LLMHub.xcarchive"
+          echo "ARCHIVE_PATH=$ARCHIVE_PATH" >> "$GITHUB_ENV"
+
+          ARCHIVE_SETTINGS=(
+            -project "$PROJECT"
+            -scheme "$SCHEME"
+            -configuration "$CONFIGURATION"
+            -destination "generic/platform=iOS"
+            -archivePath "$ARCHIVE_PATH"
+            -clonedSourcePackagesDirPath "$RUNNER_TEMP/spm"
+            -derivedDataPath "$RUNNER_TEMP/DerivedData"
+            PRODUCT_BUNDLE_IDENTIFIER="${{ inputs.bundle_id }}"
+            COMPILER_INDEX_STORE_ENABLE=NO
+          )
+
+          ENTITLEMENT_ARGS=()
+          if [ "${{ inputs.strip_entitlements }}" = "true" ]; then
+            echo "Stripping entitlements"
+            ENTITLEMENT_ARGS+=(CODE_SIGN_ENTITLEMENTS="")
+          fi
+
+          if [ "${{ inputs.signing_mode }}" = "unsigned" ]; then
+            echo "Building unsigned archive"
+            xcodebuild archive "${ARCHIVE_SETTINGS[@]}" ${ENTITLEMENT_ARGS[@]+"${ENTITLEMENT_ARGS[@]}"} \
+              CODE_SIGN_STYLE=Manual \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              DEVELOPMENT_TEAM=""
+          else
+            if [ -z "$TEAM_ID" ]; then
+              echo "APPLE_TEAM_ID secret is empty" >&2
+              exit 1
+            fi
+
+            if [ "${{ inputs.export_method }}" = "debugging" ]; then
+              IDENTITY="Apple Development"
+            else
+              IDENTITY="Apple Distribution"
+            fi
+            echo "Building signed archive with identity: $IDENTITY"
+
+            xcodebuild archive "${ARCHIVE_SETTINGS[@]}" ${ENTITLEMENT_ARGS[@]+"${ENTITLEMENT_ARGS[@]}"} \
+              CODE_SIGN_STYLE=Manual \
+              CODE_SIGN_IDENTITY="$IDENTITY" \
+              CODE_SIGNING_REQUIRED=YES \
+              CODE_SIGNING_ALLOWED=YES \
+              PROVISIONING_PROFILE_SPECIFIER="${PROFILE_NAME:?provisioning profile name was not captured}" \
+              DEVELOPMENT_TEAM="$TEAM_ID"
+          fi
+
+          echo "Archive produced:"
+          ls -1 "$ARCHIVE_PATH/Products/Applications"
+
+      - name: Package unsigned ipa
+        if: inputs.signing_mode == 'unsigned'
+        run: |
+          set -euo pipefail
+          STAGE="$RUNNER_TEMP/package"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/Payload"
+
+          cp -R "$ARCHIVE_PATH/Products/Applications/LLMHub.app" "$STAGE/Payload/"
+          cd "$STAGE"
+          /usr/bin/ditto -c -k --keepParent Payload "$RUNNER_TEMP/LLMHub-unsigned.ipa"
+
+          cp "$GITHUB_WORKSPACE/$PROJECT_DIR/LLMHub.entitlements" \
+             "$RUNNER_TEMP/LLMHub.entitlements"
+
+          echo "IPA size:"
+          du -h "$RUNNER_TEMP/LLMHub-unsigned.ipa"
+
+          echo "IPA_PATH=$RUNNER_TEMP/LLMHub-unsigned.ipa" >> "$GITHUB_ENV"
+          echo "UPLOAD_EXTRA=$RUNNER_TEMP/LLMHub.entitlements" >> "$GITHUB_ENV"
+
+      - name: Export signed ipa
+        if: inputs.signing_mode == 'signed'
+        run: |
+          set -euo pipefail
+          EXPORT_OPTIONS="$RUNNER_TEMP/ExportOptions.plist"
+          EXPORT_DIR="$RUNNER_TEMP/export"
+          rm -rf "$EXPORT_DIR"
+
+          METHOD="${{ inputs.export_method }}"
+          TEAM_ID="${{ secrets.APPLE_TEAM_ID }}"
+          BUNDLE_ID="${{ inputs.bundle_id }}"
+          PROFILE_NAME="$PROFILE_NAME"
+
+          xml_escape() {
+            printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'
+          }
+          SAFE_METHOD="$(xml_escape "$METHOD")"
+          SAFE_TEAM_ID="$(xml_escape "$TEAM_ID")"
+          SAFE_BUNDLE_ID="$(xml_escape "$BUNDLE_ID")"
+          SAFE_PROFILE_NAME="$(xml_escape "${PROFILE_NAME:?provisioning profile name was not captured}")"
+
+          cat > "$EXPORT_OPTIONS" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key>
+              <string>${SAFE_METHOD}</string>
+              <key>teamID</key>
+              <string>${SAFE_TEAM_ID}</string>
+              <key>signingStyle</key>
+              <string>manual</string>
+              <key>provisioningProfiles</key>
+              <dict>
+                  <key>${SAFE_BUNDLE_ID}</key>
+                  <string>${SAFE_PROFILE_NAME}</string>
+              </dict>
+              <key>compileBitcode</key>
+              <false/>
+              <key>stripSwiftSymbols</key>
+              <true/>
+          </dict>
+          </plist>
+          PLIST
+
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$EXPORT_OPTIONS" \
+            -exportPath "$EXPORT_DIR" \
+            -allowProvisioningUpdates
+
+          IPA="$(find "$EXPORT_DIR" -maxdepth 1 -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA" ]; then
+            echo "No ipa was produced by exportArchive" >&2
+            exit 1
+          fi
+
+          cp "$IPA" "$RUNNER_TEMP/LLMHub-signed.ipa"
+          echo "IPA_PATH=$RUNNER_TEMP/LLMHub-signed.ipa" >> "$GITHUB_ENV"
+          echo "UPLOAD_EXTRA=$RUNNER_TEMP/LLMHub-signed.ipa" >> "$GITHUB_ENV"
+
+      - name: Verify ipa integrity
+        run: |
+          set -euo pipefail
+          VERIFY="$RUNNER_TEMP/verify"
+          rm -rf "$VERIFY"
+          mkdir -p "$VERIFY"
+
+          unzip -q "$IPA_PATH" -d "$VERIFY"
+
+          APP="$VERIFY/Payload/LLMHub.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::Payload/LLMHub.app is missing from the ipa" >&2
+            exit 1
+          fi
+
+          PLIST="$APP/Info.plist"
+          BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
+          MINOS="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$PLIST")"
+          EXEC_NAME="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$PLIST")"
+          VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PLIST")"
+
+          echo "  CFBundleIdentifier   = $BID"
+          echo "  CFBundleExecutable   = $EXEC_NAME"
+          echo "  CFBundleShortVersion = $VERSION"
+          echo "  MinimumOSVersion     = $MINOS"
+
+          if [ "$BID" != "${{ inputs.bundle_id }}" ]; then
+            echo "::error::Bundle id is '$BID', expected '${{ inputs.bundle_id }}'" >&2
+            exit 1
+          fi
+
+          EXECUTABLE="$APP/$EXEC_NAME"
+          if [ ! -f "$EXECUTABLE" ]; then
+            echo "::error::Executable '$EXEC_NAME' not found in the app bundle" >&2
+            exit 1
+          fi
+
+          ARCHS="$(lipo -archs "$EXECUTABLE")"
+          echo "  architectures = $ARCHS"
+
+          case " $ARCHS " in
+            *" arm64 "*) ;;
+            *) echo "::error::arm64 slice missing, this ipa cannot run on device" >&2; exit 1 ;;
+          esac
+
+          PLATFORM_LINE="$(vtool -show-build "$EXECUTABLE" 2>/dev/null \
+            | grep -i "platform" | head -n 1 || true)"
+          if [ -z "$PLATFORM_LINE" ]; then
+            PLATFORM_LINE="$(otool -l "$EXECUTABLE" 2>/dev/null \
+              | awk '/LC_BUILD_VERSION/{f=1} f&&/platform/{print; exit}' || true)"
+          fi
+          PLATFORM_LOWER="$(printf '%s' "$PLATFORM_LINE" | tr '[:upper:]' '[:lower:]')"
+
+          case "$PLATFORM_LOWER" in
+            *simulator*|*"platform 7"*|*"platform 2"*)
+              echo "::error::Executable targets the simulator, not a real device" >&2
+              exit 1
+              ;;
+          esac
+
+          if [ "${{ inputs.signing_mode }}" = "signed" ]; then
+            if [ ! -d "$APP/_CodeSignature" ]; then
+              echo "::error::signed ipa has no _CodeSignature directory" >&2
+              exit 1
+            fi
+            if ! codesign --verify --deep --strict "$APP" 2>&1 | sed 's/^/  /'; then
+              echo "::error::codesign verification failed" >&2
+              exit 1
+            fi
+            ENTITLEMENTS_XML="$(codesign -d --entitlements :- "$APP" 2>/dev/null || true)"
+            HAS_MEM_LIMIT="no"
+            case "$ENTITLEMENTS_XML" in
+              *increased-memory-limit*) HAS_MEM_LIMIT="yes" ;;
+            esac
+            echo "  increased-memory-limit present = $HAS_MEM_LIMIT"
+            if [ "${{ inputs.strip_entitlements }}" = "true" ] && [ "$HAS_MEM_LIMIT" = "yes" ]; then
+              echo "::error::strip_entitlements was requested but the restricted entitlement is still embedded" >&2
+              exit 1
+            fi
+          else
+            if [ -d "$APP/_CodeSignature" ]; then
+              echo "::warning::unsigned ipa unexpectedly contains _CodeSignature"
+            fi
+          fi
+
+          echo "Verified: $BID $VERSION, arm64 device slice, minimum iOS $MINOS"
+
+      - name: Upload ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LLMHub-${{ inputs.signing_mode }}-run${{ github.run_number }}
+          path: |
+            ${{ env.IPA_PATH }}
+            ${{ env.UPLOAD_EXTRA }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Build summary
+        run: |
+          if [ "${{ inputs.signing_mode }}" = "unsigned" ]; then
+            ENTITLEMENT_STATE="not embedded (unsigned build)"
+          elif [ "${{ inputs.strip_entitlements }}" = "true" ]; then
+            ENTITLEMENT_STATE="stripped"
+          else
+            ENTITLEMENT_STATE="kept"
+          fi
+
+          {
+            echo "### LLM Hub iOS build"
+            echo ""
+            echo "| Setting | Value |"
+            echo "| --- | --- |"
+            echo "| Mode | \`${{ inputs.signing_mode }}\` |"
+            echo "| Runner | \`${{ inputs.runner }}\` |"
+            echo "| Bundle ID | \`${{ inputs.bundle_id }}\` |"
+            echo "| Entitlements | $ENTITLEMENT_STATE |"
+            echo ""
+            echo "Download the ipa from the **Artifacts** section at the bottom of this run page."
+            if [ "${{ inputs.signing_mode }}" = "unsigned" ]; then
+              echo ""
+              echo "The artifact also contains \`LLMHub.entitlements\`. An unsigned build"
+              echo "embeds no entitlements, so point your signing tool at that file."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
