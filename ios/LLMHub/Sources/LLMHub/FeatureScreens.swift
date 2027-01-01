@@ -6698,9 +6698,6 @@ struct VibeCoderScreen: View {
                                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                                     )
                                     .rotationEffect(.degrees(-90))
-
-                                Text(contextUsageFractionRaw < 0.995 ? contextUsageLabel : "!")
-                                    .font(.system(size: 8, weight: .bold, design: .rounded))
                             }
                             .frame(width: 28, height: 28)
                             .accessibilityLabel("Context usage \(contextUsageLabel)")

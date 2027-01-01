@@ -599,8 +599,6 @@ private struct AgentContextUsageRing: View {
                     style: StrokeStyle(lineWidth: 2.0, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-            Text("0%")
-                .font(.system(size: 8, weight: .bold, design: .rounded))
         }
         .frame(width: 32, height: 32)
         .padding(.trailing, 4)

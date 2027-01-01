@@ -3667,9 +3667,6 @@ struct ChatScreen: View {
                                         style: StrokeStyle(lineWidth: 2.0, lineCap: .round)
                                     )
                                     .rotationEffect(.degrees(-90))
-                                
-                                Text(vm.contextUsageFractionRaw < 0.995 ? vm.contextUsageLabel : "!")
-                                    .font(.system(size: 8, weight: .bold, design: .rounded))
                             }
                             .frame(width: 32, height: 32)
                             .padding(.trailing, 4)
