@@ -336,7 +336,7 @@ struct RoleplayScreen: View {
         errorMessage = nil
         Task {
             let backend = LLMBackend.shared
-            backend.contextWindow = Double(min(4096, backend.modelMaxContextWindow(for: model)))
+            backend.contextWindow = min(4096, backend.modelMaxContextWindow(for: model))
             backend.maxTokens = maxTokens
             var output = ""
             do {
