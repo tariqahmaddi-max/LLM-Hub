@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "สเปน (ละตินอเมริกา)";
 "premium_benefits_title" = "สิทธิประโยชน์พรีเมียม";
 "premium_benefits_subtitle" = "ทุกอย่างที่พรีเมียมของคุณปลดล็อก";
+"feature_roleplay" = "สวมบทบาท";
+"feature_roleplay_desc" = "สร้างบทบาทและสถานการณ์ แล้วเล่นด้วยโมเดลในเครื่อง";
+"roleplay_roles" = "บทบาทและตัวละคร";
+"roleplay_setting" = "ฉากของเรื่อง";
+"roleplay_scenarios" = "แนวคิดสถานการณ์";
+"roleplay_generate_scenarios" = "สร้าง 10 สถานการณ์";
+"roleplay_main_prompt" = "พรอมป์หลักสำหรับการสวมบทบาท";
+"roleplay_generate_prompt" = "สร้างพรอมป์";
+"roleplay_start" = "เริ่มสวมบทบาท";
+"roleplay_ai_model" = "โมเดลข้อความ";

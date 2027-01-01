@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "اسپانیایی (آمریکای لاتین)";
 "premium_benefits_title" = "مزایای Premium";
 "premium_benefits_subtitle" = "همه امکاناتی که Premium برایتان باز می‌کند";
+"feature_roleplay" = "نقش‌آفرینی";
+"feature_roleplay_desc" = "نقش‌ها و سناریوها را بسازید و با مدل‌های محلی بازی کنید";
+"roleplay_roles" = "نقش‌ها و شخصیت‌ها";
+"roleplay_setting" = "فضای داستان";
+"roleplay_scenarios" = "ایده‌های سناریو";
+"roleplay_generate_scenarios" = "ساخت ۱۰ سناریو";
+"roleplay_main_prompt" = "دستور اصلی نقش‌آفرینی";
+"roleplay_generate_prompt" = "ساخت دستور";
+"roleplay_start" = "شروع نقش‌آفرینی";
+"roleplay_ai_model" = "مدل متنی";

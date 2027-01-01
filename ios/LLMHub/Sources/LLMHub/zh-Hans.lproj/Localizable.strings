@@ -1182,3 +1182,13 @@
 "lang_spanish_latin_america" = "西班牙语（拉丁美洲）";
 "premium_benefits_title" = "高级版权益";
 "premium_benefits_subtitle" = "高级版为您解锁的全部功能";
+"feature_roleplay" = "角色扮演";
+"feature_roleplay_desc" = "创建角色和情境，使用本地模型进行互动故事";
+"roleplay_roles" = "角色和人物";
+"roleplay_setting" = "故事背景";
+"roleplay_scenarios" = "情境创意";
+"roleplay_generate_scenarios" = "生成 10 个情境";
+"roleplay_main_prompt" = "角色扮演主提示词";
+"roleplay_generate_prompt" = "生成提示词";
+"roleplay_start" = "开始角色扮演";
+"roleplay_ai_model" = "文本模型";

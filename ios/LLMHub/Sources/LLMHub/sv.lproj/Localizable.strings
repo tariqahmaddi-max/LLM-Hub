@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Spanska (Latinamerika)";
 "premium_benefits_title" = "Premium-förmåner";
 "premium_benefits_subtitle" = "Allt som din Premium låser upp";
+"feature_roleplay" = "Rollspel";
+"feature_roleplay_desc" = "Skapa roller och scenarier och spela med lokala modeller";
+"roleplay_roles" = "Roller och karaktärer";
+"roleplay_setting" = "Berättelsens miljö";
+"roleplay_scenarios" = "Scenarioidéer";
+"roleplay_generate_scenarios" = "Skapa 10 scenarier";
+"roleplay_main_prompt" = "Huvudprompt för rollspelet";
+"roleplay_generate_prompt" = "Skapa prompt";
+"roleplay_start" = "Starta rollspel";
+"roleplay_ai_model" = "Textmodell";

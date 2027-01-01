@@ -2072,6 +2072,20 @@ struct ImportExternalModelSheet: View {
             }
 
             let fileSize = (try? FileManager.default.attributesOfItem(atPath: destFile.path)[.size] as? Int64) ?? 0
+            if modelFormat == .gguf {
+                let isCompatible = await Task.detached(priority: .utility) {
+                    GGUFLayerLimits.isCompatibleFile(destFile)
+                }.value
+                guard isCompatible else {
+                    await MainActor.run {
+                        isImporting = false
+                        showError = true
+                        errorMessage = settings.localized("unsupported_file_format")
+                    }
+                    try? FileManager.default.removeItem(at: destFile)
+                    return
+                }
+            }
 
             // A .litertlm says itself whether it takes images and audio, has an MTP drafter and how much context it
             // holds; the dialog asks only for GGUF vision (which needs a projector file).
@@ -2323,8 +2337,8 @@ private enum HuggingFaceImportClient {
             results += entries.filter { entry in
                 guard entry.type == "file" else { return false }
                 let path = entry.path.lowercased()
-                if format == .gguf {
-                    return path.hasSuffix(".gguf") || path.hasSuffix(".gguf_file")
+                if format == .gguf && (path.hasSuffix(".gguf") || path.hasSuffix(".gguf_file")) {
+                    return (entry.size ?? 0) > GGUFLayerLimits.minimumImportBytes || path.contains("mmproj") || path.contains("projector")
                 }
                 return path.hasSuffix(".\(format.rawValue)")
             }.map { HuggingFaceImportFile(repo: repo.id, path: $0.path, size: $0.size ?? 0) }

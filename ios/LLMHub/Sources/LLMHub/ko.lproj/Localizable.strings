@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "스페인어(라틴 아메리카)";
 "premium_benefits_title" = "프리미엄 혜택";
 "premium_benefits_subtitle" = "프리미엄으로 사용할 수 있는 모든 기능";
+"feature_roleplay" = "역할극";
+"feature_roleplay_desc" = "역할과 시나리오를 만들고 로컬 모델로 이야기를 진행하세요";
+"roleplay_roles" = "역할과 등장인물";
+"roleplay_setting" = "이야기 배경";
+"roleplay_scenarios" = "시나리오 아이디어";
+"roleplay_generate_scenarios" = "시나리오 10개 생성";
+"roleplay_main_prompt" = "역할극 기본 프롬프트";
+"roleplay_generate_prompt" = "프롬프트 생성";
+"roleplay_start" = "역할극 시작";
+"roleplay_ai_model" = "텍스트 모델";

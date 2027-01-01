@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Spanish (Latin America)";
 "premium_benefits_title" = "Premium benefits";
 "premium_benefits_subtitle" = "Everything your Premium unlocks";
+"feature_roleplay" = "Roleplay";
+"feature_roleplay_desc" = "Create roles, shape scenarios, and play with local models";
+"roleplay_roles" = "Roles and characters";
+"roleplay_setting" = "Story setting";
+"roleplay_scenarios" = "Scenario ideas";
+"roleplay_generate_scenarios" = "Generate 10 scenarios";
+"roleplay_main_prompt" = "Main roleplay prompt";
+"roleplay_generate_prompt" = "Generate prompt";
+"roleplay_start" = "Start roleplay";
+"roleplay_ai_model" = "Text model";

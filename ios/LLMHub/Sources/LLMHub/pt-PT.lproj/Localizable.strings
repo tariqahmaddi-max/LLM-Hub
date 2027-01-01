@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Espanhol (América Latina)";
 "premium_benefits_title" = "Vantagens Premium";
 "premium_benefits_subtitle" = "Tudo o que o seu Premium desbloqueia";
+"feature_roleplay" = "Jogo de interpretação";
+"feature_roleplay_desc" = "Crie papéis e cenários e jogue com modelos locais";
+"roleplay_roles" = "Papéis e personagens";
+"roleplay_setting" = "Contexto da história";
+"roleplay_scenarios" = "Ideias de cenários";
+"roleplay_generate_scenarios" = "Gerar 10 cenários";
+"roleplay_main_prompt" = "Instrução principal do jogo de interpretação";
+"roleplay_generate_prompt" = "Gerar instrução";
+"roleplay_start" = "Iniciar jogo de interpretação";
+"roleplay_ai_model" = "Modelo de texto";

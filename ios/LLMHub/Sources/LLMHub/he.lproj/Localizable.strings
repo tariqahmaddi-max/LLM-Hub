@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "ספרדית (אמריקה הלטינית)";
 "premium_benefits_title" = "הטבות Premium";
 "premium_benefits_subtitle" = "כל מה שה-Premium שלך פותח";
+"feature_roleplay" = "משחק תפקידים";
+"feature_roleplay_desc" = "יצירת תפקידים ותרחישים ומשחק עם מודלים מקומיים";
+"roleplay_roles" = "תפקידים ודמויות";
+"roleplay_setting" = "רקע הסיפור";
+"roleplay_scenarios" = "רעיונות לתרחישים";
+"roleplay_generate_scenarios" = "יצירת 10 תרחישים";
+"roleplay_main_prompt" = "הנחיה ראשית למשחק תפקידים";
+"roleplay_generate_prompt" = "יצירת הנחיה";
+"roleplay_start" = "התחלת משחק תפקידים";
+"roleplay_ai_model" = "מודל טקסט";

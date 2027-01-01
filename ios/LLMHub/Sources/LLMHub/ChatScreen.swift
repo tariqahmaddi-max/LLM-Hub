@@ -742,13 +742,13 @@ class ChatViewModel: ObservableObject {
     @Published var systemPrompt: String = ChatViewModel.defaultGenerationSettings.systemPrompt ?? "" {
         didSet { persistCurrentModelSettingsIfNeeded() }
     }
+    var sessionSystemPromptOverride: String?
 
     private let chatStore = ChatStore.shared
     private let llmBackend = LLMBackend.shared
     private let userDefaults = UserDefaults.standard
     private let ttsManager = OnDeviceTtsManager.shared
     private var settingsByModelId: [String: ModelGenerationSettings] = [:]
-    private var contextResetStartBySessionId: [UUID: Int] = [:]
     private var isApplyingPersistedSettings = false
     /// GGUF context limits read from model files, by model name. Reading a header on the main thread held up app launch
     /// (the saved model is selected while this view model is created).
@@ -791,11 +791,9 @@ class ChatViewModel: ObservableObject {
     }
 
     var approximateContextTokensUsed: Double {
-        let startIndex = max(0, min(messages.count, contextResetStartBySessionId[currentSessionId] ?? 0))
-        let visibleMessages = Array(messages.dropFirst(startIndex))
         // Thinking counts too: the model generates it into the same context window as the
         // answer, so the ring and the reset check include it, also while it is still streaming.
-        let messageChars = visibleMessages.reduce(0) { acc, msg in acc + msg.content.count }
+        let messageChars = messages.reduce(0) { acc, msg in acc + msg.content.count }
         let composerChars = inputText.count
         // When RAG is disabled the attached doc is stuffed into system prompt — count it.
         let docChars = isRagEnabled ? 0 : pendingAttachedDocumentChars
@@ -1325,19 +1323,6 @@ class ChatViewModel: ObservableObject {
             return ""
         }()
 
-        // Use the reset-aware approximateContextTokensUsed as the baseline so that
-        // after a context reset the projected fraction starts from 0 (only new messages),
-        // not from all-time total. Without this, projectedFraction stays ≥ 99.5% forever
-        // after the first reset, causing every subsequent send to also reset.
-        let newPromptTokens = Double(generationPrompt.count) / 4.0
-        let projectedTokens = approximateContextTokensUsed + newPromptTokens
-        let projectedFraction = contextBudgetForRing > 0 ? (projectedTokens / contextBudgetForRing) : 0
-        let shouldResetInferenceContext = (isContextBudgetExceededForSession || projectedFraction >= 0.995) && !messages.isEmpty
-
-        if shouldResetInferenceContext {
-            contextResetStartBySessionId[currentSessionId] = messages.count
-        }
-
         let userMsg = ChatMessage(
             content: input,
             isFromUser: true,
@@ -1431,7 +1416,7 @@ class ChatViewModel: ObservableObject {
                 ragContextPrefix = "The user has attached the following document (\(capturedDocName)):\n\n\(truncated)\n\n---\n\n"
             }
             } // end: if !capturedPrompt.isEmpty
-            await loadModelIfNecessary(force: shouldResetInferenceContext)
+            await loadModelIfNecessary()
 
             do {
                 if !llmBackend.isLoaded {
@@ -1442,7 +1427,8 @@ class ChatViewModel: ObservableObject {
                 }
 
                 let finalSystemPrompt: String? = {
-                    let userSP = systemPrompt.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let userSP = (sessionSystemPromptOverride ?? systemPrompt)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
                     if userSP.isEmpty {
                         return ragContextPrefix.isEmpty ? nil : ragContextPrefix
                     } else if ragContextPrefix.isEmpty {
@@ -1729,7 +1715,6 @@ class ChatViewModel: ObservableObject {
         let session = ChatSession(title: AppSettings.shared.localized("drawer_new_chat"))
         chatStore.addSession(session)
         currentSessionId = session.id
-        contextResetStartBySessionId[session.id] = 0
         ragDocumentCount = 0
         objectWillChange.send()
 
@@ -1743,7 +1728,6 @@ class ChatViewModel: ObservableObject {
 
     func deleteSession(_ id: UUID) {
         chatStore.deleteSession(id: id)
-        contextResetStartBySessionId.removeValue(forKey: id)
         if currentSessionId == id {
             if let first = chatSessions.first {
                 currentSessionId = first.id
@@ -1957,9 +1941,8 @@ class ChatViewModel: ObservableObject {
     }
 
     private func buildCustomTemplatePrompt(template: String, currentUserPrompt: String, ragPrefix: String? = nil) -> String {
-        let resetStart = contextResetStartBySessionId[currentSessionId] ?? 0
         let allHistory: [ChatMessage] = messages.count >= 2 ? Array(messages.dropLast(2)) : []
-        var history: [ChatMessage] = resetStart > 0 ? Array(allHistory.dropFirst(min(resetStart, allHistory.count))) : allHistory
+        var history: [ChatMessage] = allHistory
 
         let effectiveCtxTokens = llmBackend.loadedContextWindow ?? max(512, Int(contextWindow))
         let currentPromptTokensEstimate = max(32, currentUserPrompt.count / 3)
@@ -2060,9 +2043,8 @@ class ChatViewModel: ObservableObject {
     /// The earlier chat turns that fit the loaded context window (newest kept, a too-long message cut in the middle),
     /// respecting a context reset.
     func slidingWindowHistory(currentUserPrompt: String, ragPrefix: String?) -> (history: [ChatMessage], ctx: Int, budget: Int, chars: Int) {
-        let resetStart = contextResetStartBySessionId[currentSessionId] ?? 0
         let allHistory: [ChatMessage] = messages.count >= 2 ? Array(messages.dropLast(2)) : []
-        let history: [ChatMessage] = resetStart > 0 ? Array(allHistory.dropFirst(min(resetStart, allHistory.count))) : allHistory
+        let history: [ChatMessage] = allHistory
 
         // 2. Context Window Management (Sliding Window)
         // Size history budget from the actual loaded context window so prompt + response fit.
@@ -3393,10 +3375,25 @@ struct ChatDrawerPanel: View {
 // MARK: - ChatScreen
 struct ChatScreen: View {
     @EnvironmentObject var settings: AppSettings
-    @StateObject private var vm = ChatViewModel()
+    @StateObject private var vm: ChatViewModel
     @ObservedObject private var ttsManager = OnDeviceTtsManager.shared
     var onNavigateToModels: () -> Void
     var onNavigateBack: () -> Void
+    var roleplaySetup: RoleplaySetup?
+    var onNavigateToRoleplayMedia: (RoleplayMediaKind, String, String?) -> Void
+
+    init(
+        onNavigateToModels: @escaping () -> Void,
+        onNavigateBack: @escaping () -> Void,
+        roleplaySetup: RoleplaySetup? = nil,
+        onNavigateToRoleplayMedia: @escaping (RoleplayMediaKind, String, String?) -> Void = { _, _, _ in }
+    ) {
+        self.onNavigateToModels = onNavigateToModels
+        self.onNavigateBack = onNavigateBack
+        self.roleplaySetup = roleplaySetup
+        self.onNavigateToRoleplayMedia = onNavigateToRoleplayMedia
+        _vm = StateObject(wrappedValue: ChatViewModel())
+    }
 
     @State private var showDrawer = false
     @State private var hasVerticalBar = false
@@ -3999,6 +3996,12 @@ struct ChatScreen: View {
         .onAppear {
             guard !hasInitializedChatSession else { return }
             hasInitializedChatSession = true
+            if let roleplaySetup {
+                vm.newChat()
+                vm.selectedModelName = roleplaySetup.textModelName
+                vm.sessionSystemPromptOverride = roleplaySetup.systemPrompt
+                vm.currentTitle = String(roleplaySetup.scenario.prefix(40))
+            }
             vm.unloadModel()
             Task {
                 await RagServiceManager.shared.initialize(modelId: AppSettings.shared.selectedEmbeddingModelId)
@@ -4123,7 +4126,8 @@ struct ChatScreen: View {
             vm.regenerateResponse(for: msg.id)
         } : nil
         
-        MessageBubble(
+        VStack(alignment: .leading, spacing: 6) {
+            MessageBubble(
             message: msg,
             preferThinkingWhileStreaming: modelSupportsThinking && vm.enableThinking && useStreamingThinkingHeuristic,
             onCopy: {
@@ -4166,9 +4170,39 @@ struct ChatScreen: View {
                 }
             } : nil,
             isTtsSpeaking: ttsManager.isSpeaking(key: msg.id.uuidString)
-        )
-        .id(msg.id)
+            )
+            .id(msg.id)
+
+            if let roleplaySetup, !msg.isFromUser, !msg.isGenerating, msg.id == vm.latestAssistantMessageId {
+                HStack(spacing: 8) {
+                    if roleplaySetup.enablesImages, let modelID = roleplaySetup.imageModelID {
+                        roleplayMediaButton(.image, title: settings.localized("feature_image_generator"), message: msg.content, modelID: modelID)
+                    }
+                    if roleplaySetup.enablesVideos, let modelID = roleplaySetup.videoModelID {
+                        roleplayMediaButton(.video, title: settings.localized("feature_video_generator"), message: msg.content, modelID: modelID)
+                    }
+                    if roleplaySetup.enablesSound, let modelName = roleplaySetup.soundModelName {
+                        roleplayMediaButton(.sound, title: settings.localized("feature_music_generator"), message: msg.content, modelID: modelName)
+                    }
+                }
+                .padding(.leading, 2)
+            }
+        }
         .padding(.horizontal, 16)
+    }
+
+    private func roleplayMediaButton(_ kind: RoleplayMediaKind, title: String, message: String, modelID: String) -> some View {
+        Button {
+            onNavigateToRoleplayMedia(kind, message, modelID)
+        } label: {
+            Label(title, systemImage: kind == .image ? "photo" : kind == .video ? "video" : "waveform")
+                .font(.caption.weight(.medium))
+                .foregroundColor(.white.opacity(0.82))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(.ultraThinMaterial, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     var emptyState: some View {

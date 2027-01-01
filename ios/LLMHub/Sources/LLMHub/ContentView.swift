@@ -41,6 +41,49 @@ struct ContentView: View {
                             )
                             .navigationBarBackButtonHidden(true)
                             .enableSwipeBack()
+                        case .roleplay:
+                            RoleplayScreen(
+                                onNavigateBack: { path.removeLast() },
+                                onNavigateToModels: { path.append(Screen.models) },
+                                onStartRoleplay: { setup in path.append(Screen.roleplayChat(setup)) }
+                            )
+                            .navigationBarBackButtonHidden(true)
+                            .enableSwipeBack()
+                        case .roleplayChat(let setup):
+                            ChatScreen(
+                                onNavigateToModels: { path.append(Screen.models) },
+                                onNavigateBack: { path.removeLast() },
+                                roleplaySetup: setup,
+                                onNavigateToRoleplayMedia: { kind, prompt, modelID in
+                                    path.append(Screen.roleplayMedia(kind, prompt, modelID))
+                                }
+                            )
+                            .navigationBarBackButtonHidden(true)
+                            .enableSwipeBack()
+                        case .roleplayMedia(let kind, let prompt, let modelID):
+                            switch kind {
+                            case .image:
+                                ImageGeneratorScreen(
+                                    onNavigateBack: { path.removeLast() },
+                                    onNavigateToModels: { path.append(Screen.modelsTab(.imageGeneration)) },
+                                    initialPrompt: prompt,
+                                    initialModelID: modelID
+                                )
+                            case .video:
+                                VideoGeneratorScreen(
+                                    onNavigateBack: { path.removeLast() },
+                                    onNavigateToModels: { path.append(Screen.modelsTab(.videoGeneration)) },
+                                    initialPrompt: prompt,
+                                    initialModelID: modelID
+                                )
+                            case .sound:
+                                MusicGeneratorScreen(
+                                    onNavigateBack: { path.removeLast() },
+                                    onNavigateToModels: { path.append(Screen.modelsTab(.musicGeneration)) },
+                                    initialPrompt: prompt,
+                                    initialModelName: modelID
+                                )
+                            }
                         case .models:
                             ModelDownloadScreen(
                                 onNavigateBack: { path.removeLast() },
@@ -235,6 +278,9 @@ struct ContentView: View {
 
 enum Screen: Hashable {
     case chat
+    case roleplay
+    case roleplayChat(RoleplaySetup)
+    case roleplayMedia(RoleplayMediaKind, String, String?)
     case models
     /// The download screen opened on one tab (a feature's "download a model" button).
     case modelsTab(ModelCategory)
@@ -263,6 +309,7 @@ enum Screen: Hashable {
     init?(homeRoute: String) {
         switch homeRoute {
         case "chat": self = .chat
+        case "roleplay": self = .roleplay
         case "writing_aid": self = .writingAid
         case "translator": self = .translator
         case "transcriber": self = .transcriber

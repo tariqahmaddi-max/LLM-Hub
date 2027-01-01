@@ -815,3 +815,13 @@
 "lang_spanish_latin_america" = "स्पैनिश (लैटिन अमेरिका)";
 "premium_benefits_title" = "प्रीमियम के फ़ायदे";
 "premium_benefits_subtitle" = "आपका प्रीमियम जो कुछ अनलॉक करता है";
+"feature_roleplay" = "भूमिका-अभिनय";
+"feature_roleplay_desc" = "भूमिकाएँ और परिदृश्य बनाएँ और स्थानीय मॉडल के साथ खेलें";
+"roleplay_roles" = "भूमिकाएँ और पात्र";
+"roleplay_setting" = "कहानी की पृष्ठभूमि";
+"roleplay_scenarios" = "परिदृश्य के विचार";
+"roleplay_generate_scenarios" = "10 परिदृश्य बनाएँ";
+"roleplay_main_prompt" = "मुख्य भूमिका-अभिनय निर्देश";
+"roleplay_generate_prompt" = "निर्देश बनाएँ";
+"roleplay_start" = "भूमिका-अभिनय शुरू करें";
+"roleplay_ai_model" = "टेक्स्ट मॉडल";

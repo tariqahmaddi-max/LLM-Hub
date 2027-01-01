@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Ισπανικά (Λατινική Αμερική)";
 "premium_benefits_title" = "Πλεονεκτήματα Premium";
 "premium_benefits_subtitle" = "Όλα όσα ξεκλειδώνει το Premium σου";
+"feature_roleplay" = "Παιχνίδι ρόλων";
+"feature_roleplay_desc" = "Δημιουργήστε ρόλους και σενάρια και παίξτε με τοπικά μοντέλα";
+"roleplay_roles" = "Ρόλοι και χαρακτήρες";
+"roleplay_setting" = "Πλαίσιο ιστορίας";
+"roleplay_scenarios" = "Ιδέες σεναρίων";
+"roleplay_generate_scenarios" = "Δημιουργία 10 σεναρίων";
+"roleplay_main_prompt" = "Κύρια οδηγία παιχνιδιού ρόλων";
+"roleplay_generate_prompt" = "Δημιουργία οδηγίας";
+"roleplay_start" = "Έναρξη παιχνιδιού ρόλων";
+"roleplay_ai_model" = "Μοντέλο κειμένου";

@@ -785,3 +785,13 @@
 "lang_spanish_latin_america" = "Испан тілі (Латын Америкасы)";
 "premium_benefits_title" = "Premium артықшылықтары";
 "premium_benefits_subtitle" = "Premium ашатын барлық мүмкіндік";
+"feature_roleplay" = "Рөлдік ойын";
+"feature_roleplay_desc" = "Рөлдер мен сценарийлер құрып, жергілікті модельдермен ойнаңыз";
+"roleplay_roles" = "Рөлдер мен кейіпкерлер";
+"roleplay_setting" = "Оқиға ортасы";
+"roleplay_scenarios" = "Сценарий идеялары";
+"roleplay_generate_scenarios" = "10 сценарий жасау";
+"roleplay_main_prompt" = "Рөлдік ойынның негізгі нұсқауы";
+"roleplay_generate_prompt" = "Нұсқау жасау";
+"roleplay_start" = "Рөлдік ойынды бастау";
+"roleplay_ai_model" = "Мәтіндік модель";

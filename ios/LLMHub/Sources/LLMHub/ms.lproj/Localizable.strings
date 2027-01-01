@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Sepanyol (Amerika Latin)";
 "premium_benefits_title" = "Faedah Premium";
 "premium_benefits_subtitle" = "Semua yang dibuka oleh Premium anda";
+"feature_roleplay" = "Main peranan";
+"feature_roleplay_desc" = "Cipta peranan dan senario, kemudian bermain dengan model setempat";
+"roleplay_roles" = "Peranan dan watak";
+"roleplay_setting" = "Latar cerita";
+"roleplay_scenarios" = "Idea senario";
+"roleplay_generate_scenarios" = "Jana 10 senario";
+"roleplay_main_prompt" = "Arahan utama main peranan";
+"roleplay_generate_prompt" = "Jana arahan";
+"roleplay_start" = "Mulakan main peranan";
+"roleplay_ai_model" = "Model teks";
