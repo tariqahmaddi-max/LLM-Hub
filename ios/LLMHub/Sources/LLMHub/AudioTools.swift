@@ -644,7 +644,7 @@ private final class MusicBackgroundSession {
         request.strategy = .fail
         request.requiredResources = .gpu
         if #available(iOS 27.0, *) {
-            try await BGTaskScheduler.shared.submitTaskRequest(request)
+            try await BGTaskScheduler.shared.submit(request)
         } else {
             try BGTaskScheduler.shared.submit(request)
         }

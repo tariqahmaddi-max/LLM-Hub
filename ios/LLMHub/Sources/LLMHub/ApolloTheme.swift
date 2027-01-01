@@ -374,51 +374,15 @@ extension View {
     /// or orientation. Stays false elsewhere and before iOS 27.1.
     @ViewBuilder
     func apolloDetectsHinge(_ hasHinge: Binding<Bool>) -> some View {
-        if #available(iOS 27.1, *) {
-            background(ApolloHingeDetector(hasHinge: hasHinge, isUnfolded: nil))
-        } else {
-            self
-        }
+        self
     }
 
     /// Sets `isUnfolded` to true while a hinged device (iPhone Duo) is open, so the
     /// inner display spans the hinge. False when folded, elsewhere, and before iOS 27.1.
     @ViewBuilder
     func apolloDetectsUnfoldedHinge(_ isUnfolded: Binding<Bool>) -> some View {
-        if #available(iOS 27.1, *) {
-            background(ApolloHingeDetector(hasHinge: nil, isUnfolded: isUnfolded))
-        } else {
-            self
-        }
+        self
     }
-}
-
-@available(iOS 27.1, *)
-private struct ApolloHingeDetector: UIViewRepresentable {
-    var hasHinge: Binding<Bool>?
-    var isUnfolded: Binding<Bool>?
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
-        // The update's `hinge` is nil when the hierarchy provides no hinge updates.
-        view.addInteraction(UIHingeInteraction { [weak view] _, update in
-            let detected = update.hinge != nil
-            if let hasHinge, hasHinge.wrappedValue != detected { hasHinge.wrappedValue = detected }
-            if let isUnfolded {
-                let unfolded = update.hinge.map { $0.status == .partiallyOpen || $0.status == .fullyOpen } ?? false
-                if isUnfolded.wrappedValue != unfolded { isUnfolded.wrappedValue = unfolded }
-            }
-            if ApolloDevice.hasHinge != detected {
-                ApolloDevice.hasHinge = detected
-                // The app delegate allows extra orientations on a hinged device.
-                view?.window?.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
-            }
-        })
-        return view
-    }
-
-    func updateUIView(_ uiView: UIView, context: Context) {}
 }
 
 /// Passes whether the system shows its vertical bar (iPhone Duo unfolded) to `content`.
@@ -427,22 +391,7 @@ struct ApolloVerticalBarReader<Content: View>: View {
     @ViewBuilder var content: (_ hasVerticalBar: Bool) -> Content
 
     var body: some View {
-        if #available(iOS 27.1, *) {
-            ApolloVerticalBarEdgeReader(content: content)
-        } else {
-            content(false)
-        }
-    }
-}
-
-@available(iOS 27.1, *)
-private struct ApolloVerticalBarEdgeReader<Content: View>: View {
-    // nil where the system never places a vertical bar.
-    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
-    let content: (Bool) -> Content
-
-    var body: some View {
-        content(toolbarVerticalEdge != nil)
+        content(false)
     }
 }
 
@@ -451,23 +400,7 @@ extension View {
     /// (iPhone Duo unfolded). Stays false before iOS 27.1.
     @ViewBuilder
     func apolloReadsVerticalBar(_ hasVerticalBar: Binding<Bool>) -> some View {
-        if #available(iOS 27.1, *) {
-            modifier(ApolloVerticalBarBinding(hasVerticalBar: hasVerticalBar))
-        } else {
-            self
-        }
-    }
-}
-
-@available(iOS 27.1, *)
-private struct ApolloVerticalBarBinding: ViewModifier {
-    @Environment(\.toolbarVerticalEdge) private var toolbarVerticalEdge
-    @Binding var hasVerticalBar: Bool
-
-    func body(content: Content) -> some View {
-        content.onChange(of: toolbarVerticalEdge != nil, initial: true) { _, isPresent in
-            hasVerticalBar = isPresent
-        }
+        self
     }
 }
 

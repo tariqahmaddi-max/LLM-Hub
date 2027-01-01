@@ -9968,12 +9968,6 @@ final class LiveCameraCapture: NSObject, ObservableObject, AVCaptureVideoDataOut
 
     /// The camera facing the user. On iPhone Duo, the inner camera while open and the outer one while folded.
     private func frontCamera() -> AVCaptureDevice? {
-        if #available(iOS 27.1, *), let folded {
-            let type: AVCaptureDevice.DeviceType = folded ? .builtInOuterUltraWideCamera : .builtInInnerUltraWideCamera
-            if let device = AVCaptureDevice.DiscoverySession(deviceTypes: [type], mediaType: .video, position: .unspecified).devices.first {
-                return device
-            }
-        }
         return AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front)
     }
 
@@ -10069,13 +10063,6 @@ private struct LiveCameraPreview: UIViewRepresentable {
         let view = PreviewView()
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
-        if #available(iOS 27.1, *) {
-            let onHinge = onHinge
-            view.addInteraction(UIHingeInteraction { _, update in
-                guard let hinge = update.hinge, hinge.status != .unknown else { onHinge(nil); return }
-                onHinge(hinge.status == .closed)
-            })
-        }
         return view
     }
 
