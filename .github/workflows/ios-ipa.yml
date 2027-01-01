@@ -35,9 +35,9 @@ on:
           - macos-15
         default: xcode-27
       min_ios_sdk_major:
-        description: "Minimum iOS SDK major (match your device's iOS)"
+        description: "Minimum iOS SDK major (minimum supported iOS)"
         type: string
-        default: "27"
+        default: "17"
 
 concurrency:
   group: ios-ipa-${{ github.ref }}
@@ -112,7 +112,7 @@ jobs:
 
           if [ "$SDK_MAJOR" -lt "$MIN_MAJOR" ]; then
             echo "::error::iOS SDK $SDK_VERSION is older than the required $MIN_MAJOR.x for this device." >&2
-            echo "::error::Set the runner input to xcode-27, which ships Xcode 27 and the iOS 27 SDK." >&2
+            echo "::error::Set the runner input to xcode-27 or macos-26 for a newer iOS SDK." >&2
             exit 1
           fi
 
