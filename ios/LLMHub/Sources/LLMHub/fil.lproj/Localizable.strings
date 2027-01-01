@@ -785,3 +785,13 @@
 "lang_spanish_latin_america" = "Espanyol (Latin America)";
 "premium_benefits_title" = "Mga benepisyo ng Premium";
 "premium_benefits_subtitle" = "Lahat ng naa-unlock ng Premium mo";
+"feature_roleplay" = "Roleplay";
+"feature_roleplay_desc" = "Gumawa ng mga papel at senaryo at maglaro gamit ang mga lokal na modelo";
+"roleplay_roles" = "Mga papel at tauhan";
+"roleplay_setting" = "Tagpuan ng kuwento";
+"roleplay_scenarios" = "Mga ideya sa senaryo";
+"roleplay_generate_scenarios" = "Bumuo ng 10 senaryo";
+"roleplay_main_prompt" = "Pangunahing prompt ng roleplay";
+"roleplay_generate_prompt" = "Bumuo ng prompt";
+"roleplay_start" = "Simulan ang roleplay";
+"roleplay_ai_model" = "Modelo ng text";

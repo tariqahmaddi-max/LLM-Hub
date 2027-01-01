@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Spanyol (Latin-Amerika)";
 "premium_benefits_title" = "Prémium előnyök";
 "premium_benefits_subtitle" = "Minden, amit a Prémium feloldott neked";
+"feature_roleplay" = "Szerepjáték";
+"feature_roleplay_desc" = "Hozz létre szerepeket és jeleneteket, majd játssz helyi modellekkel";
+"roleplay_roles" = "Szerepek és karakterek";
+"roleplay_setting" = "A történet helyszíne";
+"roleplay_scenarios" = "Jelenetötletek";
+"roleplay_generate_scenarios" = "10 jelenet létrehozása";
+"roleplay_main_prompt" = "Fő szerepjáték-utasítás";
+"roleplay_generate_prompt" = "Utasítás létrehozása";
+"roleplay_start" = "Szerepjáték indítása";
+"roleplay_ai_model" = "Szöveges modell";

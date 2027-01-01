@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Španielčina (Latinská Amerika)";
 "premium_benefits_title" = "Výhody Premium";
 "premium_benefits_subtitle" = "Všetko, čo vám Premium odomyká";
+"feature_roleplay" = "Hranie rolí";
+"feature_roleplay_desc" = "Vytvárajte roly a scenáre a hrajte s lokálnymi modelmi";
+"roleplay_roles" = "Roly a postavy";
+"roleplay_setting" = "Prostredie príbehu";
+"roleplay_scenarios" = "Nápady na scenáre";
+"roleplay_generate_scenarios" = "Vytvoriť 10 scenárov";
+"roleplay_main_prompt" = "Hlavný pokyn na hranie rolí";
+"roleplay_generate_prompt" = "Vytvoriť pokyn";
+"roleplay_start" = "Začať hrať roly";
+"roleplay_ai_model" = "Textový model";

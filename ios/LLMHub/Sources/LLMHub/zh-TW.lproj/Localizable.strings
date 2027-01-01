@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "西班牙文（拉丁美洲）";
 "premium_benefits_title" = "進階版權益";
 "premium_benefits_subtitle" = "你的進階版解鎖的所有功能";
+"feature_roleplay" = "角色扮演";
+"feature_roleplay_desc" = "建立角色與情境，使用本機模型進行互動故事";
+"roleplay_roles" = "角色與人物";
+"roleplay_setting" = "故事背景";
+"roleplay_scenarios" = "情境創意";
+"roleplay_generate_scenarios" = "產生 10 個情境";
+"roleplay_main_prompt" = "角色扮演主要提示詞";
+"roleplay_generate_prompt" = "產生提示詞";
+"roleplay_start" = "開始角色扮演";
+"roleplay_ai_model" = "文字模型";

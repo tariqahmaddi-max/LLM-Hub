@@ -785,3 +785,13 @@
 "lang_spanish_latin_america" = "ესპანური (ლათინური ამერიკა)";
 "premium_benefits_title" = "Premium-ის უპირატესობები";
 "premium_benefits_subtitle" = "ყველაფერი, რასაც შენი Premium ხსნის";
+"feature_roleplay" = "როლური თამაში";
+"feature_roleplay_desc" = "შექმენით როლები და სცენარები და ითამაშეთ ლოკალური მოდელებით";
+"roleplay_roles" = "როლები და პერსონაჟები";
+"roleplay_setting" = "ისტორიის გარემო";
+"roleplay_scenarios" = "სცენარის იდეები";
+"roleplay_generate_scenarios" = "10 სცენარის შექმნა";
+"roleplay_main_prompt" = "როლური თამაშის მთავარი მითითება";
+"roleplay_generate_prompt" = "მითითების შექმნა";
+"roleplay_start" = "როლური თამაშის დაწყება";
+"roleplay_ai_model" = "ტექსტური მოდელი";

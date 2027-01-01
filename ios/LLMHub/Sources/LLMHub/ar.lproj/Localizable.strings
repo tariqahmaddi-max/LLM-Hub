@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "الإسبانية (أمريكا اللاتينية)";
 "premium_benefits_title" = "مزايا Premium";
 "premium_benefits_subtitle" = "كل ما يفتحه لك Premium";
+"feature_roleplay" = "لعب الأدوار";
+"feature_roleplay_desc" = "أنشئ الأدوار والسيناريوهات والعب باستخدام النماذج المحلية";
+"roleplay_roles" = "الأدوار والشخصيات";
+"roleplay_setting" = "إعداد القصة";
+"roleplay_scenarios" = "أفكار السيناريوهات";
+"roleplay_generate_scenarios" = "أنشئ 10 سيناريوهات";
+"roleplay_main_prompt" = "موجه لعب الأدوار الرئيسي";
+"roleplay_generate_prompt" = "أنشئ الموجه";
+"roleplay_start" = "ابدأ لعب الأدوار";
+"roleplay_ai_model" = "نموذج النص";

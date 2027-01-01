@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "スペイン語（ラテンアメリカ）";
 "premium_benefits_title" = "Premiumの特典";
 "premium_benefits_subtitle" = "Premiumで使えるすべての機能";
+"feature_roleplay" = "ロールプレイ";
+"feature_roleplay_desc" = "役割やシナリオを作成し、ローカルモデルで物語を楽しめます";
+"roleplay_roles" = "役割と登場人物";
+"roleplay_setting" = "物語の舞台";
+"roleplay_scenarios" = "シナリオ案";
+"roleplay_generate_scenarios" = "シナリオを10個生成";
+"roleplay_main_prompt" = "ロールプレイのメインプロンプト";
+"roleplay_generate_prompt" = "プロンプトを生成";
+"roleplay_start" = "ロールプレイを開始";
+"roleplay_ai_model" = "テキストモデル";

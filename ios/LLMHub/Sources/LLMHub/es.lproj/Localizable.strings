@@ -807,3 +807,13 @@
 "lang_spanish_latin_america" = "Español (Latinoamérica)";
 "premium_benefits_title" = "Ventajas de Premium";
 "premium_benefits_subtitle" = "Todo lo que desbloquea tu Premium";
+"feature_roleplay" = "Juego de rol";
+"feature_roleplay_desc" = "Crea roles y escenarios y juega con modelos locales";
+"roleplay_roles" = "Roles y personajes";
+"roleplay_setting" = "Ambientación de la historia";
+"roleplay_scenarios" = "Ideas de escenarios";
+"roleplay_generate_scenarios" = "Generar 10 escenarios";
+"roleplay_main_prompt" = "Instrucción principal del juego de rol";
+"roleplay_generate_prompt" = "Generar instrucción";
+"roleplay_start" = "Iniciar juego de rol";
+"roleplay_ai_model" = "Modelo de texto";

@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Espanja (Latinalainen Amerikka)";
 "premium_benefits_title" = "Premium-edut";
 "premium_benefits_subtitle" = "Kaikki, mitä Premium avaa sinulle";
+"feature_roleplay" = "Roolipeli";
+"feature_roleplay_desc" = "Luo rooleja ja skenaarioita ja pelaa paikallisilla malleilla";
+"roleplay_roles" = "Roolit ja hahmot";
+"roleplay_setting" = "Tarinan tapahtumapaikka";
+"roleplay_scenarios" = "Skenaarioideat";
+"roleplay_generate_scenarios" = "Luo 10 skenaariota";
+"roleplay_main_prompt" = "Roolipelin pääkehote";
+"roleplay_generate_prompt" = "Luo kehote";
+"roleplay_start" = "Aloita roolipeli";
+"roleplay_ai_model" = "Tekstimalli";

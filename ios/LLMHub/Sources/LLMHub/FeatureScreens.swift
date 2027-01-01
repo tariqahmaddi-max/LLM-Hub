@@ -6698,9 +6698,6 @@ struct VibeCoderScreen: View {
                                         style: StrokeStyle(lineWidth: 2.5, lineCap: .round)
                                     )
                                     .rotationEffect(.degrees(-90))
-
-                                Text(contextUsageFractionRaw < 0.995 ? contextUsageLabel : "!")
-                                    .font(.system(size: 8, weight: .bold, design: .rounded))
                             }
                             .frame(width: 28, height: 28)
                             .accessibilityLabel("Context usage \(contextUsageLabel)")
@@ -8031,10 +8028,23 @@ struct ImageGeneratorScreen: View {
 
     let onNavigateBack: () -> Void
     let onNavigateToModels: () -> Void
+    private let initialModelID: String?
 
     /// Checked once as the screen appears, not on every redraw: opening the settings sheet redraws this screen, and
     /// checking each model's files there held the sheet up.
     @State private var availableModels: [AIModel] = []
+
+    init(
+        onNavigateBack: @escaping () -> Void,
+        onNavigateToModels: @escaping () -> Void,
+        initialPrompt: String = "",
+        initialModelID: String? = nil
+    ) {
+        self.onNavigateBack = onNavigateBack
+        self.onNavigateToModels = onNavigateToModels
+        self.initialModelID = initialModelID
+        _promptText = State(initialValue: initialPrompt)
+    }
 
     private static func downloadedImageModels() -> [AIModel] {
         ModelData.allModels().filter { $0.isDrawThingsImageGeneration && ModelDownloadViewModel.shared.isDownloaded($0) }
@@ -8149,6 +8159,7 @@ struct ImageGeneratorScreen: View {
         }
         #endif
         .onAppear {
+            if let initialModelID { selectedModelId = initialModelID }
             #if DEBUG
             // Screenshot automation: prefill the prompt.
             if promptText.isEmpty,
@@ -8889,9 +8900,18 @@ public struct MusicGeneratorScreen: View {
         "Smooth jazz saxophone melody with acoustic bass"
     ]
 
-    public init(onNavigateBack: (() -> Void)? = nil, onNavigateToModels: (() -> Void)? = nil) {
+    public init(
+        onNavigateBack: (() -> Void)? = nil,
+        onNavigateToModels: (() -> Void)? = nil,
+        initialPrompt: String = "",
+        initialModelName: String? = nil
+    ) {
         self.onNavigateBack = onNavigateBack
         self.onNavigateToModels = onNavigateToModels
+        _prompt = State(initialValue: initialPrompt)
+        if let initialModelName, !initialModelName.isEmpty {
+            _selectedModelName = AppStorage(wrappedValue: initialModelName, "feature_music_model_name")
+        }
     }
 
     private func ensureModelLoaded(force _: Bool = false) async -> Bool {

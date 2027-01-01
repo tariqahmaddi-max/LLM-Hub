@@ -34,6 +34,19 @@ struct VideoGeneratorScreen: View {
 
     let onNavigateBack: () -> Void
     let onNavigateToModels: () -> Void
+    private let initialModelID: String?
+
+    init(
+        onNavigateBack: @escaping () -> Void,
+        onNavigateToModels: @escaping () -> Void,
+        initialPrompt: String = "",
+        initialModelID: String? = nil
+    ) {
+        self.onNavigateBack = onNavigateBack
+        self.onNavigateToModels = onNavigateToModels
+        self.initialModelID = initialModelID
+        _promptText = State(initialValue: initialPrompt)
+    }
 
     // Only real video generation drawthings models — never image gen models
     /// Checked once as the screen appears, not on every redraw: opening the settings sheet redraws this screen, and
@@ -138,6 +151,7 @@ struct VideoGeneratorScreen: View {
             }
         }
         .onAppear {
+            if let initialModelID { selectedModelId = initialModelID }
             availableModels = Self.downloadedVideoModels()
             if selectedModelId.isEmpty || !availableModels.contains(where: { $0.id == selectedModelId }) {
                 selectedModelId = availableModels.first?.id ?? ""

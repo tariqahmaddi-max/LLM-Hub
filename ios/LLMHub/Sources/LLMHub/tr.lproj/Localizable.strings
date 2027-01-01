@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "İspanyolca (Latin Amerika)";
 "premium_benefits_title" = "Premium avantajları";
 "premium_benefits_subtitle" = "Premium'un açtığı her şey";
+"feature_roleplay" = "Rol yapma";
+"feature_roleplay_desc" = "Roller ve senaryolar oluşturup yerel modellerle oynayın";
+"roleplay_roles" = "Roller ve karakterler";
+"roleplay_setting" = "Hikâyenin ortamı";
+"roleplay_scenarios" = "Senaryo fikirleri";
+"roleplay_generate_scenarios" = "10 senaryo oluştur";
+"roleplay_main_prompt" = "Ana rol yapma istemi";
+"roleplay_generate_prompt" = "İstem oluştur";
+"roleplay_start" = "Rol yapmayı başlat";
+"roleplay_ai_model" = "Metin modeli";

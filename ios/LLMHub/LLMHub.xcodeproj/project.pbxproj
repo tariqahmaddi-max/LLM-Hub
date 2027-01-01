@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		70A74DECD222A775BBE30A3B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B379BB24D3278B320276F30A /* InfoPlist.strings */; };
+		D70000000000000000000031 /* RoleplayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D70000000000000000000032 /* RoleplayScreen.swift */; };
 		EB9F8936F0934AE58ED28896 /* ImageGenerationExtras.swift in Sources */ = {isa = PBXBuildFile; fileRef = E122195082374DB0A8AB3958 /* ImageGenerationExtras.swift */; };
 		D5E1F70000000000000000A1 /* DeviceSelfTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5E1F70000000000000000A2 /* DeviceSelfTests.swift */; };
 		1AE5E42ED85BEFE5C3ED1D2A /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75BBFF4AA65F0EF6FF1DB93D /* LocalizationManager.swift */; };
@@ -214,6 +215,7 @@
 		C3C1A239A9E6DC307A0767C5 /* ModelData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelData.swift; sourceTree = "<group>"; };
 		C54A0BA40DE3F5B7A1ED9A63 /* ChatScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScreen.swift; sourceTree = "<group>"; };
 		DADDC2D37FD73752F5B196D4 /* ChatVideoSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVideoSampler.swift; sourceTree = "<group>"; };
+		D70000000000000000000032 /* RoleplayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoleplayScreen.swift; sourceTree = "<group>"; };
 		C56D7A951BFDFE19E54CB73B /* ChatStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStore.swift; sourceTree = "<group>"; };
 		C74D4095CAC843D4AD4F61B3 /* RagService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RagService.swift; sourceTree = "<group>"; };
 		B2C3D4E5F60718293A4B5C6D /* RagMatchThreshold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RagMatchThreshold.swift; sourceTree = "<group>"; };
@@ -318,6 +320,7 @@
 				B2A92FE9D6B44A3156E987C2 /* FeatureScreens.swift */,
 				A6D5DEA8384F9DDFC69C359C /* HomeScreen.swift */,
 				639A98878F3E415495148409 /* AgentScreen.swift */,
+				D70000000000000000000032 /* RoleplayScreen.swift */,
 				9A161C7E902C4A77ABC84BC4 /* AgentViewModel.swift */,
 				4D4350000000000000000002 /* MCPClient.swift */,
 				D0C36C1D16AF4675BEDB54C5 /* AgentTools.swift */,
@@ -573,6 +576,7 @@
 				3DAB449A0AE3C67F8D2F39B1 /* FeatureScreens.swift in Sources */,
 				2A3672DC476297C35298841D /* HomeScreen.swift in Sources */,
 				5B3D51C9690D4FC0AD7649BF /* AgentScreen.swift in Sources */,
+				D70000000000000000000031 /* RoleplayScreen.swift in Sources */,
 				519D6CF4E16444179C7C5903 /* AgentViewModel.swift in Sources */,
 				4D4350000000000000000001 /* MCPClient.swift in Sources */,
 				4805DAC855214DF2936F0FD5 /* AgentTools.swift in Sources */,

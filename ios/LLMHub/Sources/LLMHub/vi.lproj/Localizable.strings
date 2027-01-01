@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "Tiếng Tây Ban Nha (Mỹ Latinh)";
 "premium_benefits_title" = "Quyền lợi Premium";
 "premium_benefits_subtitle" = "Mọi tính năng Premium mở khóa cho bạn";
+"feature_roleplay" = "Nhập vai";
+"feature_roleplay_desc" = "Tạo vai diễn và tình huống rồi nhập vai bằng mô hình chạy cục bộ";
+"roleplay_roles" = "Vai diễn và nhân vật";
+"roleplay_setting" = "Bối cảnh câu chuyện";
+"roleplay_scenarios" = "Ý tưởng tình huống";
+"roleplay_generate_scenarios" = "Tạo 10 tình huống";
+"roleplay_main_prompt" = "Lời nhắc nhập vai chính";
+"roleplay_generate_prompt" = "Tạo lời nhắc";
+"roleplay_start" = "Bắt đầu nhập vai";
+"roleplay_ai_model" = "Mô hình văn bản";

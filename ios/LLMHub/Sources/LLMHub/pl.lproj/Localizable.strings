@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "Hiszpański (Ameryka Łacińska)";
 "premium_benefits_title" = "Korzyści Premium";
 "premium_benefits_subtitle" = "Wszystko, co odblokowuje Twoje Premium";
+"feature_roleplay" = "Odgrywanie ról";
+"feature_roleplay_desc" = "Twórz role i scenariusze, a następnie graj z lokalnymi modelami";
+"roleplay_roles" = "Role i postacie";
+"roleplay_setting" = "Świat opowieści";
+"roleplay_scenarios" = "Pomysły na scenariusze";
+"roleplay_generate_scenarios" = "Wygeneruj 10 scenariuszy";
+"roleplay_main_prompt" = "Główna instrukcja odgrywania ról";
+"roleplay_generate_prompt" = "Wygeneruj instrukcję";
+"roleplay_start" = "Rozpocznij odgrywanie ról";
+"roleplay_ai_model" = "Model tekstowy";

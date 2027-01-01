@@ -6,6 +6,15 @@ import FoundationModels
 /// Reads only GGUF header metadata, without mapping or loading model tensors.
 enum GGUFLayerLimits {
     static let unknown = 999
+    static let minimumImportBytes: Int64 = 20_000_000
+
+    static func isCompatibleFile(_ url: URL) -> Bool {
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = (attributes[.size] as? NSNumber)?.int64Value,
+              size > minimumImportBytes,
+              let header = header(of: url) else { return false }
+        return header.architecture != nil
+    }
 
     static func read(from url: URL) -> Int? {
         guard let blocks = readInteger(from: url, suffix: "block_count", offset: 1) else { return nil }

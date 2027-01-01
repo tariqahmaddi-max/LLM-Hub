@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "ہسپانوی (لاطینی امریکہ)";
 "premium_benefits_title" = "Premium کے فوائد";
 "premium_benefits_subtitle" = "وہ سب کچھ جو آپ کا Premium کھولتا ہے";
+"feature_roleplay" = "کردار ادا کرنا";
+"feature_roleplay_desc" = "کردار اور منظرنامے بنائیں اور مقامی ماڈلز کے ساتھ کھیلیں";
+"roleplay_roles" = "کردار اور شخصیات";
+"roleplay_setting" = "کہانی کا ماحول";
+"roleplay_scenarios" = "منظرناموں کے خیالات";
+"roleplay_generate_scenarios" = "10 منظرنامے بنائیں";
+"roleplay_main_prompt" = "کردار ادا کرنے کی بنیادی ہدایت";
+"roleplay_generate_prompt" = "ہدایت بنائیں";
+"roleplay_start" = "کردار ادا کرنا شروع کریں";
+"roleplay_ai_model" = "متنی ماڈل";

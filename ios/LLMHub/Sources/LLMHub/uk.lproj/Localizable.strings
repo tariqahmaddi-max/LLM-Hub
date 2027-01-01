@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "Іспанська (Латинська Америка)";
 "premium_benefits_title" = "Переваги Premium";
 "premium_benefits_subtitle" = "Усе, що відкриває ваш Premium";
+"feature_roleplay" = "Рольова гра";
+"feature_roleplay_desc" = "Створюйте ролі й сценарії та грайте з локальними моделями";
+"roleplay_roles" = "Ролі та персонажі";
+"roleplay_setting" = "Світ історії";
+"roleplay_scenarios" = "Ідеї сценаріїв";
+"roleplay_generate_scenarios" = "Створити 10 сценаріїв";
+"roleplay_main_prompt" = "Основна інструкція для рольової гри";
+"roleplay_generate_prompt" = "Створити інструкцію";
+"roleplay_start" = "Почати рольову гру";
+"roleplay_ai_model" = "Текстова модель";

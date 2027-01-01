@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Spansk (Latin-Amerika)";
 "premium_benefits_title" = "Premium-fordeler";
 "premium_benefits_subtitle" = "Alt Premium låser opp for deg";
+"feature_roleplay" = "Rollespill";
+"feature_roleplay_desc" = "Lag roller og scenarier, og spill med lokale modeller";
+"roleplay_roles" = "Roller og karakterer";
+"roleplay_setting" = "Historiens ramme";
+"roleplay_scenarios" = "Scenarioideer";
+"roleplay_generate_scenarios" = "Lag 10 scenarier";
+"roleplay_main_prompt" = "Hovedinstruks for rollespill";
+"roleplay_generate_prompt" = "Lag instruks";
+"roleplay_start" = "Start rollespill";
+"roleplay_ai_model" = "Tekstmodell";

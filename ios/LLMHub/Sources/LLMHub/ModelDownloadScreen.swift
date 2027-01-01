@@ -1909,7 +1909,9 @@ struct ImportExternalModelSheet: View {
         case .success(let urls):
             guard let url = urls.first else { return }
             let ext = url.pathExtension.lowercased()
-            guard ext == modelFormat.rawValue else {
+            let isAcceptedGGUF = modelFormat == .gguf && (ext == "gguf" || ext == "gguf_file")
+            let isAcceptedLiteRT = modelFormat == .litertlm && ext == modelFormat.rawValue
+            guard isAcceptedGGUF || isAcceptedLiteRT else {
                 showError = true
                 errorMessage = settings.localized("unsupported_file_format")
                 return
@@ -1934,7 +1936,8 @@ struct ImportExternalModelSheet: View {
         switch result {
         case .success(let urls):
             guard let url = urls.first else { return }
-            guard url.pathExtension.lowercased() == "gguf" else {
+            let ext = url.pathExtension.lowercased()
+            guard ext == "gguf" || ext == "gguf_file" else {
                 showError = true
                 errorMessage = settings.localized("unsupported_file_format")
                 return
@@ -2049,7 +2052,11 @@ struct ImportExternalModelSheet: View {
             try? FileManager.default.createDirectory(at: importDir, withIntermediateDirectories: true)
 
             let sourceURL = selectedFileURL!
-            let destFile = importDir.appendingPathComponent(sourceURL.lastPathComponent)
+            let sourceName = sourceURL.lastPathComponent
+            let destName = modelFormat == .gguf
+                ? AIModel.localFileName(forRemoteName: sourceName)
+                : sourceName
+            let destFile = importDir.appendingPathComponent(destName)
             try? FileManager.default.removeItem(at: destFile)
             do {
                 let accessing = sourceURL.startAccessingSecurityScopedResource()
@@ -2065,6 +2072,20 @@ struct ImportExternalModelSheet: View {
             }
 
             let fileSize = (try? FileManager.default.attributesOfItem(atPath: destFile.path)[.size] as? Int64) ?? 0
+            if modelFormat == .gguf {
+                let isCompatible = await Task.detached(priority: .utility) {
+                    GGUFLayerLimits.isCompatibleFile(destFile)
+                }.value
+                guard isCompatible else {
+                    await MainActor.run {
+                        isImporting = false
+                        showError = true
+                        errorMessage = settings.localized("unsupported_file_format")
+                    }
+                    try? FileManager.default.removeItem(at: destFile)
+                    return
+                }
+            }
 
             // A .litertlm says itself whether it takes images and audio, has an MTP drafter and how much context it
             // holds; the dialog asks only for GGUF vision (which needs a projector file).
@@ -2259,7 +2280,13 @@ private struct HuggingFaceSearchPanel: View {
                 ForEach(pagedFiles) { file in
                     Button {
                         selectedModel = file
-                        modelName = file.path.replacingOccurrences(of: ".\(modelFormat.rawValue)", with: "")
+                        if modelFormat == .gguf {
+                            modelName = file.path
+                                .replacingOccurrences(of: ".gguf_file", with: "", options: .caseInsensitive)
+                                .replacingOccurrences(of: ".gguf", with: "", options: .caseInsensitive)
+                        } else {
+                            modelName = file.path.replacingOccurrences(of: ".\(modelFormat.rawValue)", with: "")
+                        }
                     } label: {
                         HStack { Text("\(file.repo)/\(file.path)").lineLimit(1); Spacer(); Text(file.sizeLabel).font(.caption) }
                             .foregroundColor(selectedModel?.id == file.id ? ApolloPalette.accentStrong : .white)
@@ -2307,7 +2334,14 @@ private enum HuggingFaceImportClient {
                 treeResult = try? await URLSession.shared.data(for: treeRequest)
             }
             guard let (treeData, treeResponse) = treeResult, let treeHTTP = treeResponse as? HTTPURLResponse, (200...299).contains(treeHTTP.statusCode), let entries = try? JSONDecoder().decode([TreeEntry].self, from: treeData) else { continue }
-            results += entries.filter { $0.type == "file" && $0.path.lowercased().hasSuffix(".\(format.rawValue)") }.map { HuggingFaceImportFile(repo: repo.id, path: $0.path, size: $0.size ?? 0) }
+            results += entries.filter { entry in
+                guard entry.type == "file" else { return false }
+                let path = entry.path.lowercased()
+                if format == .gguf && (path.hasSuffix(".gguf") || path.hasSuffix(".gguf_file")) {
+                    return (entry.size ?? 0) > GGUFLayerLimits.minimumImportBytes || path.contains("mmproj") || path.contains("projector")
+                }
+                return path.hasSuffix(".\(format.rawValue)")
+            }.map { HuggingFaceImportFile(repo: repo.id, path: $0.path, size: $0.size ?? 0) }
         }
         return results.sorted { $0.size < $1.size }
     }

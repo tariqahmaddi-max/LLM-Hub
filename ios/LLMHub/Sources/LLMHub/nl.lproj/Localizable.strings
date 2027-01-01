@@ -810,3 +810,13 @@
 "lang_spanish_latin_america" = "Spaans (Latijns-Amerika)";
 "premium_benefits_title" = "Premium-voordelen";
 "premium_benefits_subtitle" = "Alles wat je Premium ontgrendelt";
+"feature_roleplay" = "Rollenspel";
+"feature_roleplay_desc" = "Maak rollen en scenario's en speel met lokale modellen";
+"roleplay_roles" = "Rollen en personages";
+"roleplay_setting" = "Verhaalsetting";
+"roleplay_scenarios" = "Scenario-ideeën";
+"roleplay_generate_scenarios" = "10 scenario's genereren";
+"roleplay_main_prompt" = "Hoofdprompt voor rollenspel";
+"roleplay_generate_prompt" = "Prompt genereren";
+"roleplay_start" = "Rollenspel starten";
+"roleplay_ai_model" = "Tekstmodel";

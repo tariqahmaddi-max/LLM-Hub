@@ -103,6 +103,7 @@ struct HomeScreen: View {
 
     static var toolsFeatures: [FeatureCard] {
         [
+            FeatureCard(titleKey: "feature_roleplay", descriptionKey: "feature_roleplay_desc", iconSystemName: "person.2.fill", gradient: [Color(hex: "e2a8ff"), Color(hex: "8464d8")], route: "roleplay"),
             FeatureCard(titleKey: "feature_writing_aid", descriptionKey: "feature_writing_aid_desc", iconSystemName: "pencil.line", gradient: [Color(hex: "91d4ff"), Color(hex: "4e86d5")], route: "writing_aid"),
             FeatureCard(titleKey: "feature_translator", descriptionKey: "feature_translator_desc", iconSystemName: "network", gradient: [Color(hex: "84f1cf"), Color(hex: "4aa897")], route: "translator"),
             FeatureCard(titleKey: "feature_transcriber", descriptionKey: "feature_transcriber_desc", iconSystemName: "mic.fill", gradient: [Color(hex: "b4b2ff"), Color(hex: "6f77cf")], route: "transcriber"),

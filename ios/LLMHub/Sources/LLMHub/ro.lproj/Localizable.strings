@@ -824,3 +824,13 @@
 "lang_spanish_latin_america" = "Spaniolă (America Latină)";
 "premium_benefits_title" = "Beneficii Premium";
 "premium_benefits_subtitle" = "Tot ce deblochează Premium pentru tine";
+"feature_roleplay" = "Joc de rol";
+"feature_roleplay_desc" = "Creează roluri și scenarii și joacă folosind modele locale";
+"roleplay_roles" = "Roluri și personaje";
+"roleplay_setting" = "Cadrul poveștii";
+"roleplay_scenarios" = "Idei de scenarii";
+"roleplay_generate_scenarios" = "Generează 10 scenarii";
+"roleplay_main_prompt" = "Instrucțiunea principală pentru jocul de rol";
+"roleplay_generate_prompt" = "Generează instrucțiunea";
+"roleplay_start" = "Începe jocul de rol";
+"roleplay_ai_model" = "Model text";
